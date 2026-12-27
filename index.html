@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Library Attendance — SahyroTech</title>
+<meta name="theme-color" content="#0066ff">
+<link rel="icon" href="logo.svg">
+<script>
+/* Pehli baar device theme, phir user ki pasand */
+(function(){
+  var saved = null;
+  try{ saved = localStorage.getItem('sa_theme'); }catch(e){}
+  var dark = saved ? saved === 'dark'
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --blue:#0066ff;--green:#0a9d58;--red:#e5484d;
+    --text:#0a0c14;--muted:#4d5766;
+    --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.78);
+    --line:rgba(10,40,110,.14);--input:rgba(255,255,255,.72);
+    --shadow:0 10px 36px rgba(10,40,110,.14);
+    --bg1:#dbeaff;--bg2:#f4f7fc;--blob1:rgba(0,102,255,.35);--blob2:rgba(0,190,255,.28);
+  }
+  [data-theme="dark"]{
+    --blue:#0a84ff;--green:#30d158;--red:#ff453a;
+    --text:#f5f5f7;--muted:#98989f;
+    --glass:rgba(28,28,30,.72);--glass-strong:rgba(44,44,46,.85);
+    --line:rgba(255,255,255,.09);--input:rgba(44,44,46,.65);
+    --shadow:0 8px 28px rgba(0,0,0,.35);
+    --bg1:#000000;--bg2:#111113;--blob1:rgba(10,132,255,.10);--blob2:rgba(255,255,255,.04);
+  }
+  [data-theme="dark"] body::before,[data-theme="dark"] body::after{filter:blur(90px)}
+  [data-theme="dark"] header,[data-theme="dark"] .card{
+    backdrop-filter:blur(20px) saturate(120%);-webkit-backdrop-filter:blur(20px) saturate(120%);
+  }
+  [data-theme="dark"] header img{box-shadow:none}
+  [data-theme="dark"] .submit{box-shadow:none}
+  [data-theme="dark"] select option{color:#f5f5f7;background:#1c1c1e}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%);
+    color:var(--text);min-height:100dvh;position:relative;overflow-x:hidden;
+    transition:background .3s,color .3s;
+  }
+  body::before,body::after{
+    content:"";position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;
+  }
+  body::before{width:340px;height:340px;background:var(--blob1);top:-110px;right:-90px}
+  body::after{width:300px;height:300px;background:var(--blob2);bottom:-110px;left:-90px}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px;position:relative;z-index:1}
+  header{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:16px;
+    background:var(--glass);border:1px solid var(--line);border-radius:20px;
+    backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:var(--shadow);
+  }
+  header img{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,60,160,.18)}
+  header h1{font-size:21px;line-height:1.15}
+  header p{color:var(--muted);font-size:13px;margin-top:2px}
+  .themeBtn{
+    margin-left:auto;flex:none;width:44px;height:44px;border-radius:14px;cursor:pointer;
+    background:var(--glass-strong);border:1px solid var(--line);color:var(--text);font-size:20px;line-height:1;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .card{
+    background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px 18px;
+    backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);
+    box-shadow:var(--shadow);
+  }
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 7px;letter-spacing:.02em}
+  label:first-child{margin-top:0}
+  input,select{
+    width:100%;font-size:17px;padding:14px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--input);color:var(--text);outline:none;font-family:inherit;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  input:focus,select:focus{border-color:var(--blue)}
+  select option{color:#0a0c14}
+  .toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .toggle button{
+    padding:16px 0;font-size:18px;font-weight:800;border-radius:16px;cursor:pointer;
+    border:2px solid var(--line);background:var(--glass-strong);color:var(--muted);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .toggle button.sel-in{background:var(--green);border-color:var(--green);color:#fff}
+  .toggle button.sel-out{background:var(--red);border-color:var(--red);color:#fff}
+  .submit{width:100%;margin-top:14px;padding:17px 0;font-size:18px;font-weight:800;border:none;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,102,255,.35)}
+  .submit:disabled{opacity:.55}
+  .msg{display:none;margin-top:14px;border-radius:14px;padding:13px 14px;font-size:14.5px;line-height:1.45}
+  .msg.err{display:block;background:rgba(229,72,77,.14);color:var(--red);border:1px solid rgba(229,72,77,.4)}
+  .success{display:none;text-align:center;padding:34px 18px}
+  .success.show{display:block}
+  .tick{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;background:var(--green);color:#fff;font-size:52px;line-height:92px;font-weight:800}
+  .tick.out{background:var(--red)}
+  .success h2{font-size:24px;margin-bottom:6px}
+  .success p{color:var(--muted);font-size:16px;line-height:1.55}
+  .success .time{font-size:34px;font-weight:800;color:var(--text);margin:12px 0 4px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px;line-height:1.6}
+  footer a{color:var(--blue);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.svg" alt="SahyroTech">
+    <div>
+      <h1>Library Attendance</h1>
+      <p id="dateLine"></p>
+    </div>
+    <button class="themeBtn" id="themeBtn" title="Dark / Light mode" aria-label="Dark / Light mode"></button>
+  </header>
+
+  <!-- Attendance form -->
+  <div class="card" id="formCard">
+    <label for="name">Tumhara naam</label>
+    <input id="name" type="text" placeholder="Jaise: Sahil Kumar" autocomplete="name">
+    <label for="batch">Batch chuno</label>
+    <select id="batch"></select>
+    <label for="seat">Seat number</label>
+    <input id="seat" type="text" inputmode="numeric" placeholder="Jaise: 24">
+    <div class="toggle">
+      <button type="button" id="btnIn">🟢 AAYA (IN)</button>
+      <button type="button" id="btnOut">🔴 GAYA (OUT)</button>
+    </div>
+    <button class="submit" id="submitBtn">Attendance Lagao</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <!-- Success -->
+  <div class="card success" id="successCard">
+    <div class="tick" id="tick">✓</div>
+    <h2 id="successTitle">Attendance lag gayi!</h2>
+    <p id="successDetail"></p>
+    <div class="time" id="successTime"></div>
+    <p>Google Sheet me save ho gaya ✓</p>
+    <button class="submit" id="againBtn">Ek aur attendance</button>
+  </div>
+
+  <footer>Powered by <a href="https://sahyrotech.vercel.app" target="_blank" rel="noopener">SahyroTech</a> · AI • CODE • DIGITAL</footer>
+</div>
+
+<script>
+var BATCHES = ['Morning (6 AM – 12 PM)','Afternoon (12 PM – 4 PM)','Evening (4 PM – 8 PM)','Night (8 PM – 11 PM)'];
+// ============================================================
+// SETUP: Paste YOUR Apps Script Web App URL below.
+// (Google Sheet > Extensions > Apps Script > Deploy > Web app
+//  > Execute as: Me > Who has access: Anyone > copy the /exec URL)
+// ============================================================
+var SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+var $ = function(id){ return document.getElementById(id); };
+var mode = 'in';
+
+/* Theme toggle */
+function renderThemeBtn(){
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  $('themeBtn').textContent = dark ? '☀️' : '🌙';
+}
+$('themeBtn').onclick = function(){
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var next = dark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try{ localStorage.setItem('sa_theme', next); }catch(e){}
+  renderThemeBtn();
+};
+
+function nowTime(){ return new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase(); }
+
+function renderBatches(){
+  var sel = $('batch'); sel.innerHTML='';
+  BATCHES.forEach(function(b){ var o=document.createElement('option'); o.value=b; o.textContent=b; sel.appendChild(o); });
+  var saved = localStorage.getItem('sa_batch'); if(saved) sel.value = saved;
+}
+function renderMode(){
+  $('btnIn').className = mode==='in' ? 'sel-in' : '';
+  $('btnOut').className = mode==='out' ? 'sel-out' : '';
+  $('submitBtn').textContent = mode==='in' ? '🟢 IN Attendance Lagao' : '🔴 OUT Attendance Lagao';
+}
+function showErr(t){ var m=$('msg'); m.textContent=t; m.className='msg err'; }
+function clearErr(){ $('msg').className='msg'; }
+
+function showSuccess(type, name, batch, seat, time){
+  $('formCard').style.display='none';
+  var sc=$('successCard'); sc.className='card success show';
+  $('tick').className='tick'+(type==='OUT'?' out':'');
+  $('successTitle').textContent = type==='IN' ? '🟢 IN ho gaya!' : '🔴 OUT ho gaya!';
+  $('successDetail').textContent = name+' · '+batch+' · Seat '+seat;
+  $('successTime').textContent = time;
+}
+
+function submitReal(name,batch,seat){
+  var btn=$('submitBtn'); btn.disabled=true; btn.textContent='Bhej raha hai…';
+  var cb='sa_cb_'+Date.now();
+  var s=document.createElement('script');
+  var done=false;
+  var timer=setTimeout(function(){ if(!done){ done=true; btn.disabled=false; renderMode(); showErr('Jawab nahi aaya. Internet check karke dobara try karo.'); } },15000);
+  window[cb]=function(res){
+    if(done) return; done=true; clearTimeout(timer);
+    btn.disabled=false; renderMode();
+    if(res && res.ok){ showSuccess(res.type||mode.toUpperCase(),name,batch,seat,res.time||nowTime()); }
+    else showErr((res && res.message) || 'Kuch gadbad ho gayi, dobara try karo.');
+    delete window[cb]; s.remove();
+  };
+  s.onerror=function(){ if(!done){ done=true; clearTimeout(timer); btn.disabled=false; renderMode(); showErr('Attendance nahi gayi. Internet check karke dobara try karo.'); } };
+  s.src = SCRIPT_URL + '?action='+mode+'&name='+encodeURIComponent(name)+'&batch='+encodeURIComponent(batch)+
+    '&seat='+encodeURIComponent(seat)+'&callback='+cb;
+  document.body.appendChild(s);
+}
+
+$('btnIn').onclick=function(){ mode='in'; renderMode(); clearErr(); };
+$('btnOut').onclick=function(){ mode='out'; renderMode(); clearErr(); };
+$('submitBtn').onclick=function(){
+  clearErr();
+  var name=$('name').value.trim(), batch=$('batch').value, seat=$('seat').value.trim();
+  if(!name) return showErr('Apna naam likho.');
+  if(!seat) return showErr('Seat number likho.');
+  localStorage.setItem('sa_name',name);
+  localStorage.setItem('sa_batch',batch);
+  localStorage.setItem('sa_seat',seat);
+  submitReal(name,batch,seat);
+};
+$('againBtn').onclick=function(){
+  $('successCard').className='card success';
+  $('formCard').style.display='block';
+};
+
+/* Init */
+$('dateLine').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('name').value = localStorage.getItem('sa_name')||'';
+$('seat').value = localStorage.getItem('sa_seat')||'';
+renderBatches(); renderMode(); renderThemeBtn();
+</script>
+</body>
+</html>
